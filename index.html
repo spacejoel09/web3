@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f4f4f8">
+  <title>The News</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=UnifrakturCook:wght@700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="normalize.css">
+  <link rel="stylesheet" href="style.css">
+	<link rel="icon" href="./media/logo.jpeg" type="image/x-icon">
+</head>
+<body>
+  <div class="site-shell">
+    <div class="topbar"><span>◎ &nbsp;<span id="today"></span></span><div><button class="plain-button" id="menu-toggle">The Menu&nbsp; ›</button><button class="search-button" id="search-open" aria-label="Search">⌕</button></div></div>
+    <header class="masthead"><a href="#home" class="brand" data-home>TheNEWS<span>*</span></a></header>
+    <nav class="main-nav" id="main-nav" aria-label="Sections">
+      <a href="#world" data-section="world">World News</a><a href="#politics" data-section="politics">Politics</a><a href="#business" data-section="business">Business</a><a href="#technology" data-section="technology">Technology</a><a href="#health" data-section="health">Health</a><a href="#sports" data-section="sports">Sports</a><a href="#culture" data-section="culture">Culture</a><a href="#podcasts" data-section="podcasts">Podcast</a>
+    </nav>
+    <div class="news-status" id="news-status" role="status">Loading live headlines…</div>
+
+    <main>
+      <div id="home-page">
+        <section class="headline-strip" id="headline-strip" aria-label="Top headlines"></section>
+        <article class="hero-story" id="hero-story"></article>
+
+        <section class="news-section latest-section" id="latest">
+          <div class="section-title"><h2>LATEST NEWS</h2><a href="#world" data-section="world">View All&nbsp; ⊙</a></div>
+          <div class="latest-feature-layout" id="latest-feature-layout"></div>
+          <div class="three-card-grid" id="latest-grid"></div>
+        </section>
+
+        <section class="news-section" id="world-section">
+          <div class="section-title"><h2>WORLD NEWS</h2><a href="#world" data-section="world">View All&nbsp; ⊙</a></div>
+          <div class="world-layout" id="world-layout"></div>
+        </section>
+
+        <section class="news-section" id="technology-section">
+          <div class="section-title"><h2>TECHNOLOGY NEWS</h2><a href="#technology" data-section="technology">View All&nbsp; ⊙</a></div>
+          <div class="four-card-grid" id="technology-grid"></div>
+        </section>
+
+        <section class="news-section" id="podcasts">
+          <div class="section-title"><h2>PODCASTS</h2><a href="#podcasts" data-section="podcasts">View All&nbsp; ⊙</a></div>
+          <div class="podcast-grid" id="podcast-grid"></div>
+        </section>
+      </div>
+
+      <section id="category-page" hidden>
+        <div class="section-title category-title"><h1 id="category-heading"></h1></div>
+        <div class="category-grid" id="category-grid"></div>
+        <button class="load-more" id="load-more">Load more</button>
+      </section>
+    </main>
+
+    <footer class="site-footer"><a href="#home" class="footer-brand" data-home>TheNEWS<span>*</span></a><div class="footer-bottom"><span>◐ &nbsp; Copyright © 2024 - The News - All rights reserved</span><div aria-label="Social links">◎ &nbsp;▣ &nbsp;▶ &nbsp;♥ &nbsp;♟</div></div></footer>
+  </div>
+
+  <dialog class="search-dialog" id="search-dialog"><button class="dialog-close" id="search-close" aria-label="Close">×</button><label for="search-input">SEARCH THE NEWS</label><input id="search-input" type="search" placeholder="Search stories"><div id="search-results"></div></dialog>
+  <dialog class="article-dialog" id="article-dialog"><button class="dialog-close" id="article-close" aria-label="Close">×</button><div id="article-content"></div></dialog>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="script.js"></script>
+</body>
+</html>
