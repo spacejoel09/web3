@@ -3,9 +3,9 @@
 Адаптивный новостной сайт по макету Figma. Главная и страницы рубрик используют живые данные NewsAPI: заголовки, краткие описания, авторов, источники, даты публикации и изображения статей. Интерфейс написан на обычном JavaScript без фреймворков.
 
 ## Ссылки
-[website]()
-[figma]()
-[presentation]() 
+[website](spacejoel09.github.io/web3/)
+[figma](https://www.figma.com/design/qJAZLi2RBZnJYbRnMR91KA/The-News--News-Blog-Websites---Community-?node-id=0-1&p=f&t=qdGHqlZo32hiLEMa-0)
+[presentation](https://drive.google.com/file/d/1QjKZtAsw_UdL_TXkrWeA-qHF1YpnKX0G/view?usp=drive_link) 
 
 ## Запуск
 
