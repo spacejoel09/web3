@@ -1,14 +1,15 @@
-const API_KEY = 'f935289e908f475594bcb9349dc6407a';
-const API_URL = 'https://newsapi.org/v2';
+const GUARDIAN_API_KEY = 'ee54e400-61c5-4f53-865d-34b964721994';
+const GUARDIAN_API_URL = 'https://content.guardianapis.com/search';
+
 const SECTIONS = {
-  world: { label: 'World News', category: 'general' },
-  politics: { label: 'Politics', query: 'politics OR election OR government' },
-  business: { label: 'Business', category: 'business' },
-  technology: { label: 'Technology', category: 'technology' },
-  health: { label: 'Health', category: 'health' },
-  sports: { label: 'Sports', category: 'sports' },
-  culture: { label: 'Culture', category: 'entertainment' },
-  podcasts: { label: 'Podcasts', query: 'podcast OR podcasts' }
+  world: { label: 'World News', section: 'world' },
+  politics: { label: 'Politics', section: 'politics' },
+  business: { label: 'Business', section: 'business' },
+  technology: { label: 'Technology', section: 'technology' },
+  health: { label: 'Health', section: 'society', query: 'health OR NHS OR medical' },
+  sports: { label: 'Sports', section: 'sport' },
+  culture: { label: 'Culture', section: 'culture' },
+  podcasts: { label: 'Podcasts', tag: 'tone/podcasts' }
 };
 
 const news = {};
@@ -16,48 +17,79 @@ let activePage = 'home';
 let visibleCount = 6;
 let toastTimer;
 
-const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+const escapeHTML = value => String(value || '').replace(/[&<>"']/g, char => ({
+  '&': '&amp;',
+  '<': '&lt;',
+  '>': '&gt;',
+  '"': '&quot;',
+  "'": '&#39;'
+}[char]));
+
 const articleId = article => article.url;
-const allArticles = () => Object.values(news).flat();
+
+const allArticles = () => {
+  const seen = new Set();
+  return Object.values(news).flat().filter(article => {
+    if (!article.url || seen.has(article.url)) return false;
+    seen.add(article.url);
+    return true;
+  });
+};
 
 function formatDate(value, options = { month: 'short', day: 'numeric', year: 'numeric' }) {
   const date = new Date(value);
   return Number.isNaN(date.getTime()) ? '' : new Intl.DateTimeFormat('en-US', options).format(date);
 }
 
-function cleanArticle(article, section) {
+function stripHTML(html = '') {
+  const div = document.createElement('div');
+  div.innerHTML = html;
+  return (div.textContent || div.innerText || '').trim();
+}
+
+function cleanArticle(item, section) {
+  const fields = item.fields || {};
+  const plainDescription = stripHTML(fields.trailText || '');
+  const plainContent = stripHTML(fields.bodyText || fields.trailText || '');
+
   return {
-    ...article,
+    title: item.webTitle || '',
+    url: item.webUrl || '',
+    publishedAt: item.webPublicationDate || '',
     section,
-    sourceName: article.source?.name || 'News source',
-    authorName: article.author?.trim() || article.source?.name || 'News desk',
-    description: article.description || '',
-    image: article.urlToImage || ''
+    sourceName: 'The Guardian',
+    authorName: stripHTML(fields.byline || '') || 'The Guardian',
+    description: plainDescription,
+    content: plainContent,
+    image: fields.thumbnail || ''
   };
 }
 
 async function fetchSection(key) {
-  const section = SECTIONS[key];
-  const params = new URLSearchParams({ pageSize: '100', apiKey: API_KEY });
-  let endpoint = `${API_URL}/top-headlines`;
+  const cfg = SECTIONS[key];
+  const params = new URLSearchParams({
+    'api-key': GUARDIAN_API_KEY,
+    'page-size': '30',
+    'order-by': 'newest',
+    'show-fields': 'thumbnail,trailText,bodyText,byline'
+  });
 
-  if (section.category) {
-    params.set('country', 'us');
-    params.set('category', section.category);
-  } else {
-    endpoint = `${API_URL}/everything`;
-    params.set('q', section.query);
-    params.set('language', 'en');
-    params.set('sortBy', 'publishedAt');
+  if (cfg.section) params.set('section', cfg.section);
+  if (cfg.tag) params.set('tag', cfg.tag);
+  if (cfg.query) params.set('q', cfg.query);
+
+  const requestUrl = `${GUARDIAN_API_URL}?${params}`;
+  const response = await fetch(requestUrl);
+  const data = await response.json();
+
+  if (!response.ok || data.response?.status !== 'ok') {
+    throw new Error(data.response?.message || data.message || 'Guardian request failed');
   }
 
-  const response = await fetch(`${endpoint}?${params}`);
-  const data = await response.json();
-  if (!response.ok || data.status !== 'ok') throw new Error(data.message || 'News request failed');
-
-  news[key] = data.articles
-    .filter(article => article.title && article.title !== '[Removed]' && article.url)
-    .map(article => cleanArticle(article, key))
+  const results = Array.isArray(data.response.results) ? data.response.results : [];
+  news[key] = results
+    .filter(item => item.webTitle && item.webUrl)
+    .map(item => cleanArticle(item, key))
     .sort((a, b) => new Date(b.publishedAt) - new Date(a.publishedAt));
 }
 
@@ -214,7 +246,7 @@ async function loadNews() {
   if (activePage !== 'home') renderCategory();
 
   if (!loaded) {
-    setStatus('NewsAPI could not load the news. Check the API key or local connection and try again.', true);
+    setStatus('The Guardian API could not load the news. Check the API key or connection and try again.', true);
     return;
   }
   setStatus(failed ? 'Some news sections could not be loaded.' : '', failed > 0);
